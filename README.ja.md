@@ -163,6 +163,6 @@ git clone https://github.com/tonkotsuboy/dopamine-notify.git ~/.dopamine-notify
 
 ## ライセンス
 
-- コードと効果音は MIT です。詳しくは [LICENSE](LICENSE) を見てください。効果音の `sfx.wav` と `sfx-cyber.wav` は ffmpeg で合成しました
+- コードと効果音は MIT です。詳しくは [LICENSE](LICENSE) を見てください。効果音の `sfx.wav` と `sfx-cyber.wav` は ffmpeg で合成しました。作り方と MIT にした理由は [docs/sound-effects.ja.md](docs/sound-effects.ja.md) にまとめています
 - フォントの [Dela Gothic One](https://github.com/syakuzen/DelaGothic) は SIL Open Font License 1.1 で、ライセンス文は [OFL.txt](OFL.txt) にあります
 - サイバー系の文字には macOS 標準のヒラギノ角ゴシックを使います。フォント本体はこのリポジトリに入っていません

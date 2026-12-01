@@ -165,6 +165,6 @@ Set these environment variables. For Claude Code, put them in `env` of `~/.claud
 
 ## License
 
-- Code and sound effects (`sfx.wav` and `sfx-cyber.wav`, synthesized with ffmpeg): MIT ([LICENSE](LICENSE))
+- Code and sound effects (`sfx.wav` and `sfx-cyber.wav`, synthesized with ffmpeg): MIT ([LICENSE](LICENSE)). See [docs/sound-effects.md](docs/sound-effects.md) for how the sounds were made and why they are MIT
 - Font [Dela Gothic One](https://github.com/syakuzen/DelaGothic): SIL Open Font License 1.1 ([OFL.txt](OFL.txt))
 - The cyber styles use Hiragino Sans, which ships with macOS and is not included in this repository
