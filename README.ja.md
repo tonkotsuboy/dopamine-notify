@@ -1,8 +1,10 @@
-# claude-code-dopamine-kid
+# dopamine-kid-notify
 
 [English](README.md) | 日本語
 
-Claude Code の応答が終わるたびに、macOS の画面いっぱいにド派手な演出を出すプラグインです。ドーパミンを浴びたいドパガキのために作りました。演出は2秒ほどで勝手に消えます。
+AI のコーディングエージェントが応答を終えるたびに、macOS の画面いっぱいにド派手な演出を出します。ドーパミンを浴びたいドパガキのために作りました。演出は2秒ほどで勝手に消えます。
+
+Claude Code のプラグインとして配っていますが、Codex など、終わったときにコマンドを実行できるエージェントなら使えます。
 
 ![10種類の演出](docs/styles.jpg)
 
@@ -23,19 +25,19 @@ Claude Code の応答が終わるたびに、macOS の画面いっぱいにド�
 - macOS
 - Xcode Command Line Tools。入っていなければ `xcode-select --install` で入ります
 
-## インストール
+## Claude Code に入れる
 
 Claude Code の中でこれを打つだけです。
 
 ```
-/plugin install dopamine-kid --marketplace tonkotsuboy/claude-code-dopamine-kid
+/plugin install dopamine-kid --marketplace tonkotsuboy/dopamine-kid-notify
 ```
 
 Claude Code が 2.1.275 より古いなら、先にマーケットプレイスを足してから入れます。
 
 ```
-/plugin marketplace add tonkotsuboy/claude-code-dopamine-kid
-/plugin install dopamine-kid@claude-code-dopamine-kid
+/plugin marketplace add tonkotsuboy/dopamine-kid-notify
+/plugin install dopamine-kid@dopamine-kid-notify
 ```
 
 最初の1回だけ、プラグインが `swiftc` で自分をビルドするので10秒ほど待ちます。2回目からはすぐ出ます。
@@ -43,13 +45,15 @@ Claude Code が 2.1.275 より古いなら、先にマーケットプレイス�
 - 応答が終わると、ランダムなスタイルで「タスク完了！！！」が出ます
 - 許可を求められたときと、質問への答えを待っているときは、`silver` で「確認してください！」が出ます
 
+やめるときは `/plugin uninstall dopamine-kid` を打ちます。
+
 <details>
 <summary>プラグインを使わずに手動で入れる場合</summary>
 
 リポジトリを clone します。
 
 ```sh
-git clone https://github.com/tonkotsuboy/claude-code-dopamine-kid.git ~/.claude/dopamine-kid
+git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
 ```
 
 `~/.claude/settings.json` の `hooks` に下の設定を足してください。同じイベントのフックがすでにあるなら、その配列に追記します。
@@ -62,7 +66,7 @@ git clone https://github.com/tonkotsuboy/claude-code-dopamine-kid.git ~/.claude/
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.claude/dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
+            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
           }
         ]
       }
@@ -73,7 +77,7 @@ git clone https://github.com/tonkotsuboy/claude-code-dopamine-kid.git ~/.claude/
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.claude/dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
+            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
           }
         ]
       }
@@ -84,13 +88,65 @@ git clone https://github.com/tonkotsuboy/claude-code-dopamine-kid.git ~/.claude/
 
 - `matcher` を外すと、応答のあと60秒放っておいたときの通知 `idle_prompt` でも `Notification` が動き、`Stop` と合わせて2回続けて出てしまいます
 - コマンドを `( … &)` で包むと、フックは演出の終わりを待たずにすぐ戻ります
-- やめるときは、このフックを消して `~/.claude/dopamine-kid/` を削除します
+- やめるときは、このフックを消して `~/.dopamine-kid/` を削除します
 
 </details>
 
+## Codex で使う
+
+リポジトリを clone します。
+
+```sh
+git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
+```
+
+`~/.codex/hooks.json` に下の設定を足してください。同じイベントのフックがすでにあるなら、その配列に追記します。
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &); echo '{}'"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &); echo '{}'"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- Codex は新しいフックを、信頼すると決めるまで動かしません。Codex で `/hooks` を開いて、2つとも信頼してください
+- 最後の `echo '{}'` は、Codex が `Stop` フックの標準出力に JSON を求めるためです
+- Codex のプラグインにもフックを同梱できます。ただ Codex のドキュメントでは、それが動くのはデスクトップアプリで手動インストールしたプラグインだけとされているので、ここでは `hooks.json` に書く方法を案内しています
+- この設定は [Codex のフックのドキュメント](https://learn.chatgpt.com/docs/hooks)をもとに書いたもので、Codex での動作はまだ確かめていません
+
+## そのほかのエージェントで使う
+
+応答の終わりにシェルのコマンドを実行できるエージェントなら使えます。リポジトリを `~/.dopamine-kid` に clone して、エージェントにこれを実行させてください。
+
+```sh
+("$HOME/.dopamine-kid/bin/run.sh" stop </dev/null >/dev/null 2>&1 &)
+```
+
+許可を求められたときに出したいなら、`stop` を `notify` に変えます。フックの置き場所と、標準出力に何を返すべきかは、それぞれのエージェントのドキュメントで確かめてください。
+
 ## カスタマイズ
 
-文言とスタイルは、`~/.claude/settings.json` の `env` に環境変数を書いて変えます。
+文言とスタイルは環境変数で変えます。Claude Code なら `~/.claude/settings.json` の `env` に書きます。
 
 ```json
 {
@@ -103,13 +159,7 @@ git clone https://github.com/tonkotsuboy/claude-code-dopamine-kid.git ~/.claude/
 }
 ```
 
-スタイルには上の表の名前か、毎回変わる `random` を指定します。文言は日本語でも英語でも大丈夫です。
-
-## アンインストール
-
-```
-/plugin uninstall dopamine-kid
-```
+スタイルには上の表の名前か、毎回変わる `random` を指定します。文言は日本語でも英語でも大丈夫です。ほかのエージェントでは、`DOPAMINE_KID_STOP_STYLE=cyber "$HOME/.dopamine-kid/bin/run.sh" stop` のようにフックのコマンドの中で指定します。
 
 ## ライセンス
 
