@@ -1,0 +1,5 @@
+{
+  "name": "claude-code-dopamine-kid",
+  "owner": { "name": "tonkotsuboy" },
+  "plugins": [{ "name": "dopamine-kid", "source": "./" }]
+}

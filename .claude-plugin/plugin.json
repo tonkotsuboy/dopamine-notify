@@ -1,0 +1,13 @@
+{
+  "name": "dopamine-kid",
+  "version": "1.0.0",
+  "description": "Blasts a full-screen pachinko / cyber / manga celebration across your Mac every time Claude finishes a response",
+  "author": {
+    "name": "tonkotsuboy",
+    "url": "https://github.com/tonkotsuboy"
+  },
+  "homepage": "https://github.com/tonkotsuboy/claude-code-dopamine-kid",
+  "repository": "https://github.com/tonkotsuboy/claude-code-dopamine-kid",
+  "license": "MIT",
+  "keywords": ["hooks", "notification", "macos", "fun", "pachinko", "claude-code"]
+}

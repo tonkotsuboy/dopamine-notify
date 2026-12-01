@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(\"${CLAUDE_PLUGIN_ROOT}/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(\"${CLAUDE_PLUGIN_ROOT}/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
+          }
+        ]
+      }
+    ]
+  }
+}
