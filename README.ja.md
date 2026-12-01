@@ -40,8 +40,8 @@ Claude Code が 2.1.275 より古いなら、先にマーケットプレイス�
 
 最初の1回だけ、プラグインが `swiftc` で自分をビルドするので10秒ほど待ちます。2回目からはすぐ出ます。
 
-- 応答が終わると、ランダムなスタイルで「タスク完了〜〜〜！！」が出ます
-- 許可を求められたときと、質問への答えを待っているときは、`silver` で「確認おねがい〜〜〜！！」が出ます
+- 応答が終わると、ランダムなスタイルで「タスク完了！！！」が出ます
+- 許可を求められたときと、質問への答えを待っているときは、`silver` で「確認してください！」が出ます
 
 ## カスタマイズ
 
@@ -50,9 +50,9 @@ Claude Code が 2.1.275 より古いなら、先にマーケットプレイス�
 ```json
 {
   "env": {
-    "DOPAMINE_KID_STOP_TEXT": "タスク完了〜〜〜！！",
+    "DOPAMINE_KID_STOP_TEXT": "タスク完了！！！",
     "DOPAMINE_KID_STOP_STYLE": "random",
-    "DOPAMINE_KID_NOTIFY_TEXT": "確認おねがい〜〜〜！！",
+    "DOPAMINE_KID_NOTIFY_TEXT": "確認してください！",
     "DOPAMINE_KID_NOTIFY_STYLE": "silver"
   }
 }

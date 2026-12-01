@@ -1,12 +1,12 @@
 // 全画面ド派手演出（Core Animation 版）
-// 使い方: dopamine-kid "タスク完了〜〜〜！！" [スタイル名|random]
+// 使い方: dopamine-kid "タスク完了！！！" [スタイル名|random]
 // 同じフォルダに DelaGothicOne-Regular.ttf, sfx.wav, sfx-cyber.wav を置く
 import Cocoa
 import CoreText
 import QuartzCore
 
 let args = CommandLine.arguments
-let text = args.count > 1 ? args[1] : "タスク完了〜〜〜！！"
+let text = args.count > 1 ? args[1] : "タスク完了！！！"
 let styles = ["red", "silver", "blue", "green", "gold", "rainbow", "cyber", "matrix", "vapor", "manga"]
 let style: String = {
   let s = args.count > 2 ? args[2] : "red"

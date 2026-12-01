@@ -40,8 +40,8 @@ On Claude Code versions older than 2.1.275, add the marketplace first:
 
 That's it. The first show takes about ten seconds because the plugin compiles itself with `swiftc`. After that it appears instantly.
 
-- When Claude finishes a response, you get a random style with "タスク完了〜〜〜！！" (Task complete!!)
-- When Claude asks for permission or waits for your answer, you get `silver` with "確認おねがい〜〜〜！！" (Need your input!!)
+- When Claude finishes a response, you get a random style with "タスク完了！！！" (Task complete!!!)
+- When Claude asks for permission or waits for your answer, you get `silver` with "確認してください！" (Please check!)
 
 ## Customize
 

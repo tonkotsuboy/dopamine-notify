@@ -10,6 +10,6 @@ if [ ! -x "$BIN" ] || [ "$ROOT/dopamine-kid.swift" -nt "$BIN" ]; then
   swiftc -O "$ROOT/dopamine-kid.swift" -o "$BIN.tmp" && mv "$BIN.tmp" "$BIN" || exit 1
 fi
 case "${1:-stop}" in
-  notify) "$BIN" "${DOPAMINE_KID_NOTIFY_TEXT:-確認おねがい〜〜〜！！}" "${DOPAMINE_KID_NOTIFY_STYLE:-silver}" ;;
-  *) "$BIN" "${DOPAMINE_KID_STOP_TEXT:-タスク完了〜〜〜！！}" "${DOPAMINE_KID_STOP_STYLE:-random}" ;;
+  notify) "$BIN" "${DOPAMINE_KID_NOTIFY_TEXT:-確認してください！}" "${DOPAMINE_KID_NOTIFY_STYLE:-silver}" ;;
+  *) "$BIN" "${DOPAMINE_KID_STOP_TEXT:-タスク完了！！！}" "${DOPAMINE_KID_STOP_STYLE:-random}" ;;
 esac
