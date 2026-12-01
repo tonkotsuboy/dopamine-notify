@@ -6,6 +6,8 @@ An over-the-top, full-screen celebration on your Mac every time your AI coding a
 
 Ships as a Claude Code plugin, and works with Codex or any agent that can run a command when it finishes.
 
+VIDEO_URL
+
 ![The 10 styles](docs/styles-en.jpg)
 
 - A native app written in Swift and Core Animation, with no dependencies

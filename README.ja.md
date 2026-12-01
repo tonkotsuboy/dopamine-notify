@@ -6,6 +6,8 @@ AI のコーディングエージェントが応答を終えるたびに、macOS
 
 Claude Code のプラグインとして配っていますが、Codex など、終わったときにコマンドを実行できるエージェントなら使えます。
 
+VIDEO_URL
+
 ![10種類の演出](docs/styles.jpg)
 
 - Swift と Core Animation で書いたネイティブアプリで、依存ライブラリはありません
