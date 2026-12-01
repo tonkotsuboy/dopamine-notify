@@ -389,10 +389,11 @@ func cyberScene(_ b: CGRect, _ scale: CGFloat, _ n: Neon) -> CALayer {
   let k = min(W * 0.84 / (rb.width + 40), H * 0.3 / (rb.height + 40))
   var fit = CGAffineTransform(translationX: mid.x, y: mid.y).scaledBy(x: k, y: k).translatedBy(x: -rb.midX, y: -rb.midY)
   let path = raw.copy(using: &fit)!, tb = path.boundingBoxOfPath
-  let real = Array(text), junk = Array("アイウエオカキクケコサシスセソタチツテト０１２３４５６７８９＃％＆＠＊？＜＞／＝")
+  // 化けた字は元の字と同じ幅のものから選ぶ（英字は半角記号、日本語は全角）
+  let real = Array(text), wide = Array("アイウエオカキクケコサシスセソタチツテト０１２３４５６７８９＃％＆＠＊？＜＞／＝"), narrow = Array("ABCDEFGHJKMNPQRSTUVWXYZ0123456789#%&@*?<>/=")
   let frames: [CGPath] = (0...12).map { i in
     let shown = real.count * i / 12
-    let s = String(real.enumerated().map { j, ch in j < shown ? ch : junk.randomElement()! })
+    let s = String(real.enumerated().map { j, ch in j < shown || ch == " " ? ch : (ch.isASCII ? narrow : wide).randomElement()! })
     return textPath(s, hiragino).copy(using: &fit)!
   }
   let decode = kf("path", frames, dur: IMPACT - 0.15, at: 0.15)
