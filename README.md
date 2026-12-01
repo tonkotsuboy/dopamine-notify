@@ -1,4 +1,4 @@
-# dopamine-kid-notify
+# dopamine-notify
 
 English | [日本語](README.ja.md)
 
@@ -30,14 +30,14 @@ Ships as a Claude Code plugin, and works with Codex or any agent that can run a 
 Run this inside Claude Code:
 
 ```
-/plugin install dopamine-kid --marketplace tonkotsuboy/dopamine-kid-notify
+/plugin install dopamine-kid --marketplace tonkotsuboy/dopamine-notify
 ```
 
 On Claude Code versions older than 2.1.275, add the marketplace first:
 
 ```
-/plugin marketplace add tonkotsuboy/dopamine-kid-notify
-/plugin install dopamine-kid@dopamine-kid-notify
+/plugin marketplace add tonkotsuboy/dopamine-notify
+/plugin install dopamine-kid@dopamine-notify
 ```
 
 That's it. The first show takes about ten seconds because the plugin compiles itself with `swiftc`. After that it appears instantly.
@@ -53,7 +53,7 @@ To uninstall, run `/plugin uninstall dopamine-kid`.
 Clone the repository:
 
 ```sh
-git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
+git clone https://github.com/tonkotsuboy/dopamine-notify.git ~/.dopamine-notify
 ```
 
 Then add the following to `hooks` in `~/.claude/settings.json`. If you already have hooks for these events, append to their arrays.
@@ -66,7 +66,7 @@ Then add the following to `hooks` in `~/.claude/settings.json`. If you already h
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
+            "command": "(\"$HOME/.dopamine-notify/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
           }
         ]
       }
@@ -77,7 +77,7 @@ Then add the following to `hooks` in `~/.claude/settings.json`. If you already h
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
+            "command": "(\"$HOME/.dopamine-notify/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
           }
         ]
       }
@@ -88,7 +88,7 @@ Then add the following to `hooks` in `~/.claude/settings.json`. If you already h
 
 - Without the `matcher`, `Notification` also fires after 60 seconds of idle time (`idle_prompt`), so you would see a second show right after the `Stop` one
 - The command is wrapped in `( … &)` so the hook returns immediately instead of waiting for the animation to end
-- To uninstall, remove these hooks and delete `~/.dopamine-kid/`
+- To uninstall, remove these hooks and delete `~/.dopamine-notify/`
 
 </details>
 
@@ -97,7 +97,7 @@ Then add the following to `hooks` in `~/.claude/settings.json`. If you already h
 Clone the repository:
 
 ```sh
-git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
+git clone https://github.com/tonkotsuboy/dopamine-notify.git ~/.dopamine-notify
 ```
 
 Then add the following to `~/.codex/hooks.json`. If you already have hooks for these events, append to their arrays.
@@ -110,7 +110,7 @@ Then add the following to `~/.codex/hooks.json`. If you already have hooks for t
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &); echo '{}'"
+            "command": "(\"$HOME/.dopamine-notify/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &); echo '{}'"
           }
         ]
       }
@@ -120,7 +120,7 @@ Then add the following to `~/.codex/hooks.json`. If you already have hooks for t
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &); echo '{}'"
+            "command": "(\"$HOME/.dopamine-notify/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &); echo '{}'"
           }
         ]
       }
@@ -136,10 +136,10 @@ Then add the following to `~/.codex/hooks.json`. If you already have hooks for t
 
 ## Use with other agents
 
-Any agent that can run a shell command when it finishes a response can use this. Clone the repository to `~/.dopamine-kid` and have the agent run:
+Any agent that can run a shell command when it finishes a response can use this. Clone the repository to `~/.dopamine-notify` and have the agent run:
 
 ```sh
-("$HOME/.dopamine-kid/bin/run.sh" stop </dev/null >/dev/null 2>&1 &)
+("$HOME/.dopamine-notify/bin/run.sh" stop </dev/null >/dev/null 2>&1 &)
 ```
 
 Use `notify` instead of `stop` for permission prompts. Check your agent's docs for where its hooks live and what it expects on stdout.
@@ -161,7 +161,7 @@ Set these environment variables. For Claude Code, put them in `env` of `~/.claud
 
 - `*_STYLE` takes any style name above, or `random` for a different one every time
 - Japanese and English text both look right
-- For other agents, set the variables in the hook command itself, for example `DOPAMINE_KID_STOP_STYLE=cyber "$HOME/.dopamine-kid/bin/run.sh" stop`
+- For other agents, set the variables in the hook command itself, for example `DOPAMINE_KID_STOP_STYLE=cyber "$HOME/.dopamine-notify/bin/run.sh" stop`
 
 ## License
 

@@ -1,5 +1,5 @@
 {
-  "name": "dopamine-kid-notify",
+  "name": "dopamine-notify",
   "owner": { "name": "tonkotsuboy" },
   "plugins": [{ "name": "dopamine-kid", "source": "./" }]
 }

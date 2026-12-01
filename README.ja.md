@@ -1,4 +1,4 @@
-# dopamine-kid-notify
+# dopamine-notify
 
 [English](README.md) | 日本語
 
@@ -30,14 +30,14 @@ Claude Code のプラグインとして配っていますが、Codex など、�
 Claude Code の中でこれを打つだけです。
 
 ```
-/plugin install dopamine-kid --marketplace tonkotsuboy/dopamine-kid-notify
+/plugin install dopamine-kid --marketplace tonkotsuboy/dopamine-notify
 ```
 
 Claude Code が 2.1.275 より古いなら、先にマーケットプレイスを足してから入れます。
 
 ```
-/plugin marketplace add tonkotsuboy/dopamine-kid-notify
-/plugin install dopamine-kid@dopamine-kid-notify
+/plugin marketplace add tonkotsuboy/dopamine-notify
+/plugin install dopamine-kid@dopamine-notify
 ```
 
 最初の1回だけ、プラグインが `swiftc` で自分をビルドするので10秒ほど待ちます。2回目からはすぐ出ます。
@@ -53,7 +53,7 @@ Claude Code が 2.1.275 より古いなら、先にマーケットプレイス�
 リポジトリを clone します。
 
 ```sh
-git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
+git clone https://github.com/tonkotsuboy/dopamine-notify.git ~/.dopamine-notify
 ```
 
 `~/.claude/settings.json` の `hooks` に下の設定を足してください。同じイベントのフックがすでにあるなら、その配列に追記します。
@@ -66,7 +66,7 @@ git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
+            "command": "(\"$HOME/.dopamine-notify/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
           }
         ]
       }
@@ -77,7 +77,7 @@ git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
+            "command": "(\"$HOME/.dopamine-notify/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
           }
         ]
       }
@@ -88,7 +88,7 @@ git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
 
 - `matcher` を外すと、応答のあと60秒放っておいたときの通知 `idle_prompt` でも `Notification` が動き、`Stop` と合わせて2回続けて出てしまいます
 - コマンドを `( … &)` で包むと、フックは演出の終わりを待たずにすぐ戻ります
-- やめるときは、このフックを消して `~/.dopamine-kid/` を削除します
+- やめるときは、このフックを消して `~/.dopamine-notify/` を削除します
 
 </details>
 
@@ -97,7 +97,7 @@ git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
 リポジトリを clone します。
 
 ```sh
-git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
+git clone https://github.com/tonkotsuboy/dopamine-notify.git ~/.dopamine-notify
 ```
 
 `~/.codex/hooks.json` に下の設定を足してください。同じイベントのフックがすでにあるなら、その配列に追記します。
@@ -110,7 +110,7 @@ git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &); echo '{}'"
+            "command": "(\"$HOME/.dopamine-notify/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &); echo '{}'"
           }
         ]
       }
@@ -120,7 +120,7 @@ git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
         "hooks": [
           {
             "type": "command",
-            "command": "(\"$HOME/.dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &); echo '{}'"
+            "command": "(\"$HOME/.dopamine-notify/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &); echo '{}'"
           }
         ]
       }
@@ -136,10 +136,10 @@ git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
 
 ## そのほかのエージェントで使う
 
-応答の終わりにシェルのコマンドを実行できるエージェントなら使えます。リポジトリを `~/.dopamine-kid` に clone して、エージェントにこれを実行させてください。
+応答の終わりにシェルのコマンドを実行できるエージェントなら使えます。リポジトリを `~/.dopamine-notify` に clone して、エージェントにこれを実行させてください。
 
 ```sh
-("$HOME/.dopamine-kid/bin/run.sh" stop </dev/null >/dev/null 2>&1 &)
+("$HOME/.dopamine-notify/bin/run.sh" stop </dev/null >/dev/null 2>&1 &)
 ```
 
 許可を求められたときに出したいなら、`stop` を `notify` に変えます。フックの置き場所と、標準出力に何を返すべきかは、それぞれのエージェントのドキュメントで確かめてください。
@@ -159,7 +159,7 @@ git clone https://github.com/tonkotsuboy/dopamine-kid-notify.git ~/.dopamine-kid
 }
 ```
 
-スタイルには上の表の名前か、毎回変わる `random` を指定します。文言は日本語でも英語でも大丈夫です。ほかのエージェントでは、`DOPAMINE_KID_STOP_STYLE=cyber "$HOME/.dopamine-kid/bin/run.sh" stop` のようにフックのコマンドの中で指定します。
+スタイルには上の表の名前か、毎回変わる `random` を指定します。文言は日本語でも英語でも大丈夫です。ほかのエージェントでは、`DOPAMINE_KID_STOP_STYLE=cyber "$HOME/.dopamine-notify/bin/run.sh" stop` のようにフックのコマンドの中で指定します。
 
 ## ライセンス
 

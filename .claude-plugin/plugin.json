@@ -1,13 +1,13 @@
 {
   "name": "dopamine-kid",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Blasts a full-screen pachinko / cyber / manga celebration across your Mac every time your AI coding agent finishes a response",
   "author": {
     "name": "tonkotsuboy",
     "url": "https://github.com/tonkotsuboy"
   },
-  "homepage": "https://github.com/tonkotsuboy/dopamine-kid-notify",
-  "repository": "https://github.com/tonkotsuboy/dopamine-kid-notify",
+  "homepage": "https://github.com/tonkotsuboy/dopamine-notify",
+  "repository": "https://github.com/tonkotsuboy/dopamine-notify",
   "license": "MIT",
   "keywords": ["hooks", "notification", "macos", "fun", "pachinko", "claude-code", "codex"]
 }
