@@ -43,6 +43,51 @@ Claude Code が 2.1.275 より古いなら、先にマーケットプレイス�
 - 応答が終わると、ランダムなスタイルで「タスク完了！！！」が出ます
 - 許可を求められたときと、質問への答えを待っているときは、`silver` で「確認してください！」が出ます
 
+<details>
+<summary>プラグインを使わずに手動で入れる場合</summary>
+
+リポジトリを clone します。
+
+```sh
+git clone https://github.com/tonkotsuboy/claude-code-dopamine-kid.git ~/.claude/dopamine-kid
+```
+
+`~/.claude/settings.json` の `hooks` に下の設定を足してください。同じイベントのフックがすでにあるなら、その配列に追記します。
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(\"$HOME/.claude/dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(\"$HOME/.claude/dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- `matcher` を外すと、応答のあと60秒放っておいたときの通知 `idle_prompt` でも `Notification` が動き、`Stop` と合わせて2回続けて出てしまいます
+- コマンドを `( … &)` で包むと、フックは演出の終わりを待たずにすぐ戻ります
+- やめるときは、このフックを消して `~/.claude/dopamine-kid/` を削除します
+
+</details>
+
 ## カスタマイズ
 
 文言とスタイルは、`~/.claude/settings.json` の `env` に環境変数を書いて変えます。

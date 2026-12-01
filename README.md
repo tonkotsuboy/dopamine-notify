@@ -43,6 +43,51 @@ That's it. The first show takes about ten seconds because the plugin compiles it
 - When Claude finishes a response, you get a random style with "タスク完了！！！" (Task complete!!!)
 - When Claude asks for permission or waits for your answer, you get `silver` with "確認してください！" (Please check!)
 
+<details>
+<summary>Install manually without the plugin system</summary>
+
+Clone the repository:
+
+```sh
+git clone https://github.com/tonkotsuboy/claude-code-dopamine-kid.git ~/.claude/dopamine-kid
+```
+
+Then add the following to `hooks` in `~/.claude/settings.json`. If you already have hooks for these events, append to their arrays.
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(\"$HOME/.claude/dopamine-kid/bin/run.sh\" stop </dev/null >/dev/null 2>&1 &)"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(\"$HOME/.claude/dopamine-kid/bin/run.sh\" notify </dev/null >/dev/null 2>&1 &)"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- Without the `matcher`, `Notification` also fires after 60 seconds of idle time (`idle_prompt`), so you would see a second show right after the `Stop` one
+- The command is wrapped in `( … &)` so the hook returns immediately instead of waiting for the animation to end
+- To uninstall, remove these hooks and delete `~/.claude/dopamine-kid/`
+
+</details>
+
 ## Customize
 
 Set environment variables in `env` of `~/.claude/settings.json`:
