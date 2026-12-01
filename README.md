@@ -40,12 +40,18 @@ On Claude Code versions older than 2.1.275, add the marketplace first:
 /plugin install dopamine-kid@dopamine-notify
 ```
 
-That's it. The first show takes about ten seconds because the plugin compiles itself with `swiftc`. After that it appears instantly.
+Then run this to activate the plugin in the current session, or restart Claude Code:
+
+```
+/reload-plugins
+```
+
+The first show takes about ten seconds because the plugin compiles itself with `swiftc`. After that it appears instantly.
 
 - When Claude finishes a response, you get a random style with "タスク完了！！！" (Task complete!!!)
 - When Claude asks for permission or waits for your answer, you get `silver` with "確認してください！" (Please check!)
 
-To uninstall, run `/plugin uninstall dopamine-kid`.
+To update, run `/plugin update dopamine-kid` and then `/reload-plugins`. To uninstall, run `/plugin uninstall dopamine-kid`.
 
 <details>
 <summary>Install manually without the plugin system</summary>

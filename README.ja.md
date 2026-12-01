@@ -40,12 +40,18 @@ Claude Code が 2.1.275 より古いなら、先にマーケットプレイス�
 /plugin install dopamine-kid@dopamine-notify
 ```
 
+入れたら、これを打って今のセッションで有効にします。Claude Code を再起動しても構いません。
+
+```
+/reload-plugins
+```
+
 最初の1回だけ、プラグインが `swiftc` で自分をビルドするので10秒ほど待ちます。2回目からはすぐ出ます。
 
 - 応答が終わると、ランダムなスタイルで「タスク完了！！！」が出ます
 - 許可を求められたときと、質問への答えを待っているときは、`silver` で「確認してください！」が出ます
 
-やめるときは `/plugin uninstall dopamine-kid` を打ちます。
+新しい版に更新するときは、`/plugin update dopamine-kid` のあとに `/reload-plugins` を打ちます。やめるときは `/plugin uninstall dopamine-kid` を打ちます。
 
 <details>
 <summary>プラグインを使わずに手動で入れる場合</summary>
