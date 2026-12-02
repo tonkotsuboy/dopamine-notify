@@ -53,6 +53,15 @@ Claude Code が 2.1.275 より古いなら、先にマーケットプレイス�
 - 応答が終わると、ランダムなスタイルで「タスク完了！！！」が出ます
 - 許可を求められたときと、質問への答えを待っているときは、`silver` で「確認してください！」が出ます
 
+しばらく止めたいときは、プラグインを無効にして読み込み直します。ビルド済みのアプリは残るので、戻すときはすぐ出ます。
+
+```
+/plugin disable dopamine-kid@dopamine-notify
+/reload-plugins
+```
+
+戻すときは `/plugin enable dopamine-kid@dopamine-notify` のあとに `/reload-plugins` を打ちます。
+
 新しい版に更新するときは、`/plugin update dopamine-kid` のあとに `/reload-plugins` を打ちます。やめるときは `/plugin uninstall dopamine-kid` を打ちます。
 
 <details>

@@ -53,6 +53,15 @@ The first show takes about ten seconds because the plugin compiles itself with `
 - When Claude finishes a response, you get a random style with "タスク完了！！！" (Task complete!!!)
 - When Claude asks for permission or waits for your answer, you get `silver` with "確認してください！" (Please check!)
 
+To turn it off for a while, disable the plugin and reload. It keeps the compiled app, so turning it back on is instant:
+
+```
+/plugin disable dopamine-kid@dopamine-notify
+/reload-plugins
+```
+
+To turn it back on, run `/plugin enable dopamine-kid@dopamine-notify` and then `/reload-plugins`.
+
 To update, run `/plugin update dopamine-kid` and then `/reload-plugins`. To uninstall, run `/plugin uninstall dopamine-kid`.
 
 <details>
