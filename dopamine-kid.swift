@@ -13,7 +13,9 @@ let style: String = {
   return s == "random" ? styles.randomElement()! : s
 }()
 let dir = URL(fileURLWithPath: args[0]).resolvingSymlinksInPath().deletingLastPathComponent()
-let IMPACT = 0.6, END = 1.6 // 調整用: 叩きつけの時刻と終了時刻（秒）。sfx.wav の「ドン」も 0.6 秒
+let kakutei = style == "kakutei" // 一時的: パチンコの確定演出（リールが回る → 777 が揃って消える → 虹の文字の叩きつけ）。random には入れない
+let reelStops = [0.9, 1.4, 2.2], ALIGN = 2.5 // 確定演出: リールが止まり始める時刻と、最後のリールが止まって 777 が揃う時刻
+let IMPACT = kakutei ? ALIGN + 0.8 : 0.6, END = kakutei ? IMPACT + 2.5 : 1.6 // 調整用: 叩きつけの時刻と終了時刻（秒）。sfx.wav の「ドン」も 0.6 秒
 
 // ---- 色 ----
 func c(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
@@ -42,7 +44,10 @@ let themes: [String: Theme] = [
                    spark: [c(0xff6b6b), c(0xfff23a), c(0x3cff6a), c(0x38c8ff), c(0xd27bff)],
                    line: c(0x1a0030), outer: c(0x07091f), ray: c(0xffffff, 0.32), glow: c(0xfff1c8)),
 ]
-let theme = themes[style] ?? themes["red"]!
+let theme = kakutei // 確定演出: 文字は濃いめの虹、光と粒は金
+  ? Theme(fill: [0xb8000f, 0xff2a00, 0xffb300, 0x00a83a, 0x005ce6, 0x4b00c8, 0xb0009a].map { c(UInt32($0)) }, edge: goldEdge, spark: themes["gold"]!.spark + [c(0xffe9a8)],
+          line: c(0x1a0030), outer: c(0x1a0a00), ray: c(0xffe066, 0.45), glow: c(0xffd23f))
+  : themes[style] ?? themes["red"]!
 let chrome = [c(0xffffff), c(0x9aa3b8), c(0xffffff), c(0x4a5368), c(0xc9cfdc), c(0xffffff)]
 let rainbow = [0xff3333, 0xffbb00, 0xffff33, 0x33ff66, 0x33ccff, 0x3366ff, 0xcc33ff].map { c(UInt32($0)) }
 
@@ -113,11 +118,11 @@ func shape(_ path: CGPath, fill: CGColor? = nil, stroke: CGColor? = nil, width: 
   l.path = path; l.fillColor = fill; l.strokeColor = stroke; l.lineWidth = width; l.lineJoin = .round
   return l
 }
-// 図形の形に切り抜いたグラデーション（縦方向、上が colors[0]）
-func gradientShape(_ path: CGPath, _ rect: CGRect, _ colors: [CGColor], _ loc: [NSNumber]? = nil, stroke: CGFloat? = nil) -> CALayer {
+// 図形の形に切り抜いたグラデーション（縦方向、上が colors[0]。diag: 左上から右下への斜め）
+func gradientShape(_ path: CGPath, _ rect: CGRect, _ colors: [CGColor], _ loc: [NSNumber]? = nil, stroke: CGFloat? = nil, diag: Bool = false) -> CALayer {
   let g = CAGradientLayer()
   g.frame = rect; g.colors = colors; g.locations = loc
-  g.startPoint = CGPoint(x: 0.5, y: 1); g.endPoint = CGPoint(x: 0.5, y: 0)
+  g.startPoint = CGPoint(x: diag ? 0 : 0.5, y: 1); g.endPoint = CGPoint(x: diag ? 1 : 0.5, y: 0)
   var t = CGAffineTransform(translationX: -rect.minX, y: -rect.minY)
   g.mask = stroke.map { shape(path.copy(using: &t)!, fill: .black, stroke: .black, width: $0) } ?? shape(path.copy(using: &t)!, fill: .black)
   return g
@@ -242,8 +247,12 @@ func scene(_ b: CGRect, _ scale: CGFloat) -> (CALayer, [CAEmitterLayer]) {
   add(gradientShape(path, tb.insetBy(dx: -pad, dy: -pad), theme.edge, [0, 0.5, 1], stroke: wE), pulse)
   let line = shape(path, stroke: theme.line, width: wL); line.frame = b
   add(line, pulse)
-  add(gradientShape(path, tb, theme.fill, theme.fill.count == 4 ? [0, 0.42, 0.5, 1] : nil), pulse)
-  add(gradientShape(path, tb, [c(0xffffff, 0.75), c(0xffffff, 0.1), c(0xffffff, 0)], [0, 0.45, 0.46]), pulse) // 上半分の光沢
+  add(gradientShape(path, tb, theme.fill, theme.fill.count == 4 ? [0, 0.42, 0.5, 1] : nil, diag: kakutei), pulse)
+  if kakutei { // 確定演出: 上半分の光沢の代わりに、斜めに細い光の筋を入れてギラつかせる
+    add(gradientShape(path, tb, [0, 0, 0.6, 0, 0, 0.45, 0, 0].map { c(0xffffff, $0) }, [0, 0.27, 0.31, 0.35, 0.62, 0.65, 0.68, 1], diag: true), pulse)
+  } else {
+    add(gradientShape(path, tb, [c(0xffffff, 0.75), c(0xffffff, 0.1), c(0xffffff, 0)], [0, 0.45, 0.46]), pulse) // 上半分の光沢
+  }
   // 光の帯が文字の上を往復
   let shineBox = CALayer(); shineBox.frame = tb.insetBy(dx: -pad, dy: -pad)
   var toBox = CGAffineTransform(translationX: -shineBox.frame.minX, y: -shineBox.frame.minY)
@@ -256,7 +265,7 @@ func scene(_ b: CGRect, _ scale: CGFloat) -> (CALayer, [CAEmitterLayer]) {
   band.transform = CATransform3DMakeRotation(-0.35, 0, 0, 1)
   shineBox.addSublayer(band)
   add(shineBox, fx)
-  band.add(kf("position.x", [-200 * k, shineBox.bounds.width + 200 * k], dur: 0.65, at: IMPACT + 0.35, forever: true, ease: .easeInEaseOut), forKey: nil)
+  band.add(kf("position.x", [-200 * k, shineBox.bounds.width + 200 * k], dur: 0.65, at: IMPACT + 0.35, forever: !kakutei, ease: .easeInEaseOut), forKey: nil) // 確定演出は1回だけ
   // 叩きつけの瞬間だけ文字を白く光らせる
   let hot = shape(path, fill: .white, stroke: .white, width: wO); hot.frame = b; hot.opacity = 0
   add(hot, fx)
@@ -269,7 +278,7 @@ func scene(_ b: CGRect, _ scale: CGFloat) -> (CALayer, [CAEmitterLayer]) {
   logo.add(fly, forKey: nil)
   logo.add(kf("opacity", [0, 1], dur: 0.08, at: IMPACT - 0.15), forKey: nil)
   for l in [pulse, fx] {
-    l.add(kf("transform.scale", [1, 1.035], dur: 0.14, at: IMPACT + 0.5, forever: true, reverse: true, ease: .easeInEaseOut), forKey: nil)
+    l.add(kf("transform.scale", [1, 1.035], dur: 0.14, at: IMPACT + 0.5, forever: !kakutei, reverse: true, ease: .easeInEaseOut), forKey: nil) // 確定演出は1回だけ
   }
 
   // ---- 粒子 ----
@@ -295,12 +304,15 @@ func scene(_ b: CGRect, _ scale: CGFloat) -> (CALayer, [CAEmitterLayer]) {
   glitter.frame = b; glitter.emitterPosition = CGPoint(x: W / 2, y: H + 30); glitter.emitterShape = .line
   glitter.emitterSize = CGSize(width: W, height: 1); glitter.renderMode = .additive; glitter.birthRate = 0
   glitter.emitterCells = theme.spark.flatMap { col -> [CAEmitterCell] in
-    let st = cell(starImg, col, rate: 10, life: 5, v: S * 0.18, vr: S * 0.12, scale: 0.35)
-    st.emissionLongitude = -.pi / 2; st.emissionRange = 0.4; st.yAcceleration = -S * 0.05
+    let st = cell(starImg, col, rate: kakutei ? 30 : 10, life: 5, v: S * 0.18, vr: S * 0.12, scale: 0.35)
+    st.emissionLongitude = -.pi / 2; st.emissionRange = kakutei ? 1.2 : 0.4; st.yAcceleration = -S * 0.05
     st.spin = 2; st.spinRange = 5; st.alphaRange = 0.5
-    let dust = cell(dotImg, col, rate: 25, life: 5, v: S * 0.12, vr: S * 0.08, scale: 0.07)
-    dust.emissionLongitude = -.pi / 2; dust.emissionRange = 0.5; dust.alphaRange = 0.6
+    let dust = cell(dotImg, col, rate: kakutei ? 80 : 25, life: 5, v: S * 0.12, vr: S * 0.08, scale: 0.07)
+    dust.emissionLongitude = -.pi / 2; dust.emissionRange = kakutei ? 1.2 : 0.5; dust.alphaRange = 0.6
     return [st, dust]
+  }
+  if kakutei { // 上端から一列に降りると帯に見えるので、画面全体のばらばらな位置から生まれさせる
+    glitter.emitterShape = .rectangle; glitter.emitterMode = .surface; glitter.emitterPosition = mid; glitter.emitterSize = b.size
   }
   add(glitter)
   // 余韻: ふわっと漂う光の玉（ボケ）
@@ -332,6 +344,93 @@ func scene(_ b: CGRect, _ scale: CGFloat) -> (CALayer, [CAEmitterLayer]) {
   add(flash)
   flash.add(kf("opacity", [0.85, 0], dur: 0.3, at: IMPACT, hold: false), forKey: nil)
 
+  var reelFx: [CAEmitterLayer] = [] // 確定演出: リールごとの火花。emitters の 4〜6 番目に並ぶ
+  if kakutei {
+    // 虹ストロボ: テンパイ中に虹が3回走り、だんだん間隔が詰まる
+    let strobe = CAGradientLayer()
+    strobe.type = .conic; strobe.frame = b; strobe.colors = rainbow + [rainbow[0]]; strobe.opacity = 0
+    strobe.startPoint = CGPoint(x: 0.5, y: 0.5); strobe.endPoint = CGPoint(x: 0.5, y: 0)
+    add(strobe)
+    for t in [reelStops[1] + 0.25, reelStops[1] + 0.5, reelStops[1] + 0.68] {
+      strobe.add(kf("opacity", [0.9, 0], dur: 0.18, at: t, hold: false), forKey: nil)
+    }
+
+    // スリーセブン: 画面中央でリールが回り、左・中・右の順に止まって 7 が揃う。揃いを少し見せてから消え、文字に入れ替わる
+    let gold = [c(0xfffbe0), c(0xffd84a), c(0xd48a00), c(0x5a3200)]
+    let cw = S * 0.15, ch = S * 0.17, gap = S * 0.025
+    let panel = CALayer()
+    panel.bounds = CGRect(x: 0, y: 0, width: cw * 3 + gap * 4, height: ch + gap * 2); panel.position = mid
+    panel.transform = CATransform3DMakeScale(1.6, 1.6, 1); panel.opacity = 0 // 最後は消えている
+    panel.backgroundColor = c(0x1a0a00, 0.92); panel.cornerRadius = gap
+    panel.borderColor = c(0xffd23f); panel.borderWidth = max(2, S * 0.006)
+    add(panel)
+    let shown = IMPACT - 0.1 - 0.05 // 出ている時間。0.15 秒で出て、最後の 0.2 秒で膨らみながら消える
+    panel.add(kf("opacity", [0, 1, 1, 0], dur: shown, at: 0.05, times: [0, 0.15 / shown, (shown - 0.2) / shown, 1].map { NSNumber(value: $0) }, ease: .linear), forKey: nil)
+    panel.add(kf("transform.scale", [1.6, 2.2], dur: 0.2, at: IMPACT - 0.3, ease: .easeIn, hold: false), forKey: nil)
+    func symbol(_ s: String, _ cell: CGRect) -> [CALayer] {
+      let raw = textPath(s), rb = raw.boundingBoxOfPath
+      let k = min(cell.width * 0.78 / rb.width, cell.height * 0.74 / rb.height)
+      var fit = CGAffineTransform(translationX: cell.midX, y: cell.midY).scaledBy(x: k, y: k).translatedBy(x: -rb.midX, y: -rb.midY)
+      let p = raw.copy(using: &fit)!, seven = s == "7"
+      let edge = shape(p, stroke: seven ? c(0xc20000) : c(0x222222), width: 24 * k); edge.frame = CGRect(x: 0, y: 0, width: cw, height: ch * 8)
+      return [edge, gradientShape(p, p.boundingBoxOfPath, seven ? gold : chrome)]
+    }
+    for (i, stop) in reelStops.enumerated() {
+      let win = CALayer()
+      win.frame = CGRect(x: gap + CGFloat(i) * (cw + gap), y: gap, width: cw, height: ch)
+      win.backgroundColor = c(0x0d0600); win.masksToBounds = true; win.cornerRadius = gap * 0.4
+      add(win, panel)
+      // 図柄の帯。4つで1周し、4番目も 7 なので、0 → -4ch の繰り返しが継ぎ目なく回る
+      let strip = CALayer(); strip.anchorPoint = .zero
+      strip.bounds = CGRect(x: 0, y: 0, width: cw, height: ch * 8); strip.position = CGPoint(x: 0, y: -ch * 4)
+      for j in 0..<8 { symbol(["7", "BAR", "★", "◆"][j % 4], CGRect(x: 0, y: CGFloat(j) * ch, width: cw, height: ch)).forEach { add($0, strip) } }
+      add(strip, win)
+      let spin = kf("position.y", [0, -ch * 4], dur: 0.2, at: 0.05, ease: .linear)
+      spin.repeatDuration = stop - 0.05
+      strip.add(spin, forKey: nil)
+      // 止まるときは少し行き過ぎて戻る（hold=false: 回っている間に最初の値で上書きしない）
+      strip.add(kf("position.y", [-ch * 2, -ch * 4.25, -ch * 4], dur: 0.3, at: stop, times: [0, 0.65, 1], hold: false), forKey: nil)
+      // 7 で止まった瞬間: 窓が白く光り、周りに光がはじけて金の火花が飛ぶ
+      let hit = stop + 0.15
+      let jolt = kf("position", (0..<8).map { j -> NSValue in // スロット全体が揺れる
+        let m = CGFloat(7 - j) * S * 0.006
+        return NSValue(point: NSPoint(x: R(-1, 1) * m, y: R(-1, 1) * m))
+      }, dur: 0.3, at: hit, ease: .linear, hold: false)
+      jolt.isAdditive = true
+      panel.add(jolt, forKey: nil)
+      let lit = CALayer(); lit.frame = win.bounds; lit.backgroundColor = c(0xfff1c8); lit.opacity = 0
+      add(lit, win)
+      lit.add(kf("opacity", [0.8, 0], dur: 0.25, at: hit, hold: false), forKey: nil)
+      let pop = radialLayer(win.frame.insetBy(dx: -cw * 0.8, dy: -ch * 0.8), [c(0xffffff), theme.glow, c(0, 0)], [0, 0.3, 1])
+      pop.opacity = 0
+      add(pop, panel)
+      pop.add(kf("opacity", [1, 0], dur: 0.45, at: hit, ease: .easeIn, hold: false), forKey: nil)
+      pop.add(kf("transform.scale", [0.6, 1.3], dur: 0.45, at: hit), forKey: nil)
+      let fx = CAEmitterLayer()
+      fx.frame = panel.bounds; fx.emitterPosition = CGPoint(x: win.frame.midX, y: win.frame.midY)
+      fx.emitterShape = .point; fx.renderMode = .additive; fx.birthRate = 0
+      fx.emitterCells = theme.spark.flatMap { col -> [CAEmitterCell] in
+        let dot = cell(dotImg, col, rate: 500, life: 0.8, v: S * 0.55, vr: S * 0.35, scale: 0.16)
+        dot.emissionRange = .pi * 2; dot.yAcceleration = -S * 0.7; dot.alphaSpeed = -1
+        let st = cell(starImg, col, rate: 60, life: 1, v: S * 0.4, vr: S * 0.3, scale: 0.4)
+        st.emissionRange = .pi * 2; st.yAcceleration = -S * 0.4; st.alphaSpeed = -0.8; st.spin = 3; st.spinRange = 6
+        return [dot, st]
+      }
+      add(fx, panel)
+      reelFx.append(fx)
+    }
+    // テンパイ中は枠が点滅し、揃った瞬間に金に光る
+    let blink = kf("borderColor", [c(0xffd23f), c(0xffffff)], dur: 0.1, at: reelStops[1], reverse: true, hold: false)
+    blink.repeatDuration = reelStops[2] - reelStops[1]
+    panel.add(blink, forKey: nil)
+    let shine = CALayer(); shine.frame = panel.bounds; shine.backgroundColor = c(0xfff1c8); shine.opacity = 0; shine.cornerRadius = gap
+    add(shine, panel)
+    shine.add(kf("opacity", [0.9, 0], dur: 0.5, at: ALIGN, hold: false), forKey: nil)
+    let goldFlash = CALayer(); goldFlash.frame = b; goldFlash.backgroundColor = c(0xffd23f); goldFlash.opacity = 0
+    add(goldFlash)
+    goldFlash.add(kf("opacity", [0.45, 0], dur: 0.35, at: ALIGN, hold: false), forKey: nil)
+  }
+
   // 画面の揺れ・最後のフェードアウト
   let shake = kf("position", (0..<12).map { i -> NSValue in
     let m = CGFloat(11 - i) * 3
@@ -341,7 +440,7 @@ func scene(_ b: CGRect, _ scale: CGFloat) -> (CALayer, [CAEmitterLayer]) {
   stage.add(shake, forKey: nil)
   let fade = kf("opacity", [1, 0], dur: 0.3, at: END); fade.fillMode = .forwards; fade.isRemovedOnCompletion = false
   stage.add(fade, forKey: nil)
-  return (stage, [burst, glitter, bokeh])
+  return (stage, [burst, glitter, bokeh] + reelFx)
 }
 
 // ---- サイバー系: ブラウン管が点く → 文字化けが解読される → グリッチ → ブラウン管が消える ----
@@ -598,13 +697,13 @@ for screen in NSScreen.screens {
 }
 CATransaction.commit()
 let sound = NSSound(contentsOf: dir.appendingPathComponent(neons[style] != nil ? "sfx-cyber.wav" : "sfx.wav"), byReference: true)
-sound?.play()
+DispatchQueue.main.asyncAfter(deadline: .now() + IMPACT - 0.6) { sound?.play() } // 音の「ドン」を叩きつけに合わせる
 
 // 粒子の出しどころ（emitter の birthRate は 0=停止, 1=設定どおり）
 func emit(_ i: Int, _ rate: Float, at: Double) {
   DispatchQueue.main.asyncAfter(deadline: .now() + at) {
     CATransaction.begin(); CATransaction.setDisableActions(true)
-    for (j, e) in emitters.enumerated() where j % 3 == i {
+    for (j, e) in emitters.enumerated() where j % (kakutei ? 6 : 3) == i { // 1画面ぶんの emitter の数で割る
       if rate > 0 { e.beginTime = CACurrentMediaTime() }
       e.birthRate = rate
     }
@@ -613,6 +712,10 @@ func emit(_ i: Int, _ rate: Float, at: Double) {
 }
 emit(0, 1, at: IMPACT); emit(0, 0, at: IMPACT + 0.12)               // 叩きつけの火花
 emit(0, 0.5, at: IMPACT + 0.9); emit(0, 0, at: IMPACT + 1.0)        // 追い火花
+if kakutei {
+  for (i, t) in reelStops.enumerated() { emit(3 + i, 1, at: t + 0.15); emit(3 + i, 0, at: t + 0.25) } // 7 で止まるたびの火花
+  emit(0, 1, at: ALIGN); emit(0, 0, at: ALIGN + 0.12)               // 777 が揃ったときの金の火花
+}
 emit(1, 1, at: IMPACT); emit(2, 1, at: IMPACT)                     // きらめき・ボケ
 emit(1, 0, at: END - 0.5); emit(2, 0, at: END - 0.5)
 DispatchQueue.main.asyncAfter(deadline: .now() + END + 0.35) { exit(0) }
