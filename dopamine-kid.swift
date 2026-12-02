@@ -305,11 +305,14 @@ func scene(_ b: CGRect, _ scale: CGFloat) -> (CALayer, [CAEmitterLayer]) {
   glitter.emitterSize = CGSize(width: W, height: 1); glitter.renderMode = .additive; glitter.birthRate = 0
   glitter.emitterCells = theme.spark.flatMap { col -> [CAEmitterCell] in
     let st = cell(starImg, col, rate: kakutei ? 30 : 10, life: 5, v: S * 0.18, vr: S * 0.12, scale: 0.35)
-    st.emissionLongitude = -.pi / 2; st.emissionRange = 0.4; st.yAcceleration = -S * 0.05
+    st.emissionLongitude = -.pi / 2; st.emissionRange = kakutei ? 1.2 : 0.4; st.yAcceleration = -S * 0.05
     st.spin = 2; st.spinRange = 5; st.alphaRange = 0.5
     let dust = cell(dotImg, col, rate: kakutei ? 80 : 25, life: 5, v: S * 0.12, vr: S * 0.08, scale: 0.07)
-    dust.emissionLongitude = -.pi / 2; dust.emissionRange = 0.5; dust.alphaRange = 0.6
+    dust.emissionLongitude = -.pi / 2; dust.emissionRange = kakutei ? 1.2 : 0.5; dust.alphaRange = 0.6
     return [st, dust]
+  }
+  if kakutei { // 上端から一列に降りると帯に見えるので、画面全体のばらばらな位置から生まれさせる
+    glitter.emitterShape = .rectangle; glitter.emitterMode = .surface; glitter.emitterPosition = mid; glitter.emitterSize = b.size
   }
   add(glitter)
   // 余韻: ふわっと漂う光の玉（ボケ）
