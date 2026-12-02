@@ -278,7 +278,7 @@ func scene(_ b: CGRect, _ scale: CGFloat) -> (CALayer, [CAEmitterLayer]) {
   logo.add(fly, forKey: nil)
   logo.add(kf("opacity", [0, 1], dur: 0.08, at: IMPACT - 0.15), forKey: nil)
   for l in [pulse, fx] {
-    l.add(kf("transform.scale", [1, 1.035], dur: 0.14, at: IMPACT + 0.5, forever: true, reverse: true, ease: .easeInEaseOut), forKey: nil)
+    l.add(kf("transform.scale", [1, 1.035], dur: 0.14, at: IMPACT + 0.5, forever: !kakutei, reverse: true, ease: .easeInEaseOut), forKey: nil) // 確定演出は1回だけ
   }
 
   // ---- 粒子 ----
