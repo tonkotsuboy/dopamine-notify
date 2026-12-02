@@ -27,6 +27,15 @@ Echo, a limiter, an 8 dB boost and a fade-out are applied at the end.
 | 1.15 s | A short beep for the second glitch |
 | 1.6 s | A falling tone as the CRT turns off |
 
+## sfx-reel.wav
+
+A 0.7-second sound that the `kakutei` style plays each time a reel stops on 7.
+
+| Time | Sound | How it is made |
+|---|---|---|
+| 0 s | Clack | 0.03 seconds of noise and a 160 Hz thump that dies away quickly |
+| 0.02 s on | Ching | C, G and C (2093 Hz, 3136 Hz, 4186 Hz) layered, wobbling slightly as they fade |
+
 ## Regenerate
 
 Run this in the repository root. The noise is random, so each run gives slightly different bytes. Length and loudness stay the same to within about 1 dB.
@@ -49,6 +58,9 @@ ffmpeg -y -loglevel error -f lavfi -i "aevalsrc=exprs='($W)+($B)$C$K':s=44100:d=
 E='st(0,floor(t*28));st(1,sin(ld(0)*12.9898)*43758.5453);st(1,ld(1)-floor(ld(1)));st(6,floor(t*80));st(7,sin(ld(6)*78.233)*43758.5453);st(7,ld(7)-floor(ld(7)));st(8,t-0.6);st(9,t-1.6);min(max(lt(t,0.12)*(0.3*(random(4)*2-1)*exp(-t*35)+0.04*sin(2*PI*7800*t))+between(t,0.15,0.58)*0.15*if(gte(sin(2*PI*(500+ld(1)*1900)*t),0),1,-1)*lt(mod(t*28,1),0.7)+gte(t,0.6)*(0.75*sin(2*PI*(45*ld(8)+22.5*(1-exp(-6*ld(8)))))*exp(-3*ld(8))+0.35*(random(5)*2-1)*exp(-25*ld(8)))+between(t,1.15,1.27)*0.14*if(gte(sin(2*PI*(300+ld(7)*2500)*t),0),1,-1)+between(t,1.6,1.85)*0.2*(1-ld(9)/0.25)*sin(2*PI*(1400*ld(9)-2640*ld(9)*ld(9))),-1),1)'
 ffmpeg -y -loglevel error -f lavfi -i "aevalsrc=exprs='$E|$E':s=44100:d=1.95" \
   -af "afade=t=out:st=1.8:d=0.15,volume=0.9" sfx-cyber.wav
+# Kakutei reel stop: sfx-reel.wav
+ffmpeg -y -loglevel error -f lavfi -i "aevalsrc=exprs='0.6*exp(-40*t)*(2*random(0)-1)*lt(t,0.03)+0.7*exp(-25*t)*sin(2*PI*160*t)+gte(t,0.02)*exp(-5*(t-0.02))*(0.3*sin(2*PI*2093*(t-0.02))+0.2*sin(2*PI*3136*(t-0.02))+0.1*sin(2*PI*4186*(t-0.02)))*(1+0.3*sin(2*PI*18*t))':s=44100:d=0.7" \
+  -af "aecho=0.8:0.4:40:0.3,alimiter=limit=0.9,volume=4dB,alimiter=limit=0.95,afade=t=out:st=0.55:d=0.15" -ac 2 sfx-reel.wav
 ```
 
 ## Why MIT

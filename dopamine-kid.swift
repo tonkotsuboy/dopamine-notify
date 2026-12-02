@@ -1,6 +1,6 @@
 // 全画面ド派手演出（Core Animation 版）
 // 使い方: dopamine-kid "タスク完了！！！" [スタイル名|random]
-// 同じフォルダに DelaGothicOne-Regular.ttf, sfx.wav, sfx-cyber.wav を置く
+// 同じフォルダに DelaGothicOne-Regular.ttf, sfx.wav, sfx-cyber.wav, sfx-reel.wav を置く
 import Cocoa
 import CoreText
 import QuartzCore
@@ -695,6 +695,10 @@ for screen in NSScreen.screens {
 CATransaction.commit()
 let sound = NSSound(contentsOf: dir.appendingPathComponent(neons[style] != nil ? "sfx-cyber.wav" : "sfx.wav"), byReference: true)
 DispatchQueue.main.asyncAfter(deadline: .now() + IMPACT - 0.6) { sound?.play() } // 音の「ドン」を叩きつけに合わせる
+let reelSounds = kakutei ? reelStops.map { _ in NSSound(contentsOf: dir.appendingPathComponent("sfx-reel.wav"), byReference: true) } : []
+for (i, t) in reelStops.enumerated() where kakutei { // 7 で止まるたびの「カッ、キーン」。重なっても鳴るよう1本ずつ別に持つ
+  DispatchQueue.main.asyncAfter(deadline: .now() + t + 0.15) { reelSounds[i]?.play() }
+}
 
 // 粒子の出しどころ（emitter の birthRate は 0=停止, 1=設定どおり）
 func emit(_ i: Int, _ rate: Float, at: Double) {
