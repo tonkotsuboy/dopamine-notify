@@ -62,6 +62,12 @@ Claude Code が 2.1.275 より古いなら、先にマーケットプレイス�
 
 戻すときは `/plugin enable dopamine-kid@dopamine-notify` のあとに `/reload-plugins` を打ちます。
 
+プロジェクトの中で `/plugin disable` を打つと、プロジェクトの設定だけを見て「isn't installed in this project」と断られることがあります。そのときはターミナルで下のコマンドを実行し、Claude Code で `/reload-plugins` を打ってください。
+
+```sh
+claude plugin disable dopamine-kid@dopamine-notify
+```
+
 新しい版に更新するときは、`/plugin update dopamine-kid` のあとに `/reload-plugins` を打ちます。やめるときは `/plugin uninstall dopamine-kid` を打ちます。
 
 <details>

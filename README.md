@@ -62,6 +62,12 @@ To turn it off for a while, disable the plugin and reload. It keeps the compiled
 
 To turn it back on, run `/plugin enable dopamine-kid@dopamine-notify` and then `/reload-plugins`.
 
+Inside a project, `/plugin disable` may say the plugin "isn't installed in this project", because it looks only at the project's settings. In that case, run the command from a terminal instead, then run `/reload-plugins` in Claude Code:
+
+```sh
+claude plugin disable dopamine-kid@dopamine-notify
+```
+
 To update, run `/plugin update dopamine-kid` and then `/reload-plugins`. To uninstall, run `/plugin uninstall dopamine-kid`.
 
 <details>
