@@ -27,15 +27,6 @@
 | 1.15秒 | 2回目のグリッチの短い電子音 |
 | 1.6秒 | ブラウン管が消える下降音 |
 
-## sfx-reel.wav
-
-`kakutei` スタイルで、2つ目と3つ目のリールが7で止まるときに鳴らす0.7秒の音です。1つ目は、最初の音が出力の立ち上がりで遅れて聞こえるため鳴らしていません。
-
-| 時刻 | 音 | 作り方 |
-|---|---|---|
-| 0秒 | カッ | 0.03秒だけのノイズと、すぐ消える160Hz の低音 |
-| 0.02秒〜 | キーン | ド・ソ・ド（2093Hz、3136Hz、4186Hz）を重ね、細かく揺らしながら消していく |
-
 ## 作り直す
 
 リポジトリのルートでこれを実行します。ノイズに乱数を使っているので、作るたびにバイト単位では少し変わります。長さは同じで、音量の差も1dB ほどに収まります。
@@ -58,9 +49,6 @@ ffmpeg -y -loglevel error -f lavfi -i "aevalsrc=exprs='($W)+($B)$C$K':s=44100:d=
 E='st(0,floor(t*28));st(1,sin(ld(0)*12.9898)*43758.5453);st(1,ld(1)-floor(ld(1)));st(6,floor(t*80));st(7,sin(ld(6)*78.233)*43758.5453);st(7,ld(7)-floor(ld(7)));st(8,t-0.6);st(9,t-1.6);min(max(lt(t,0.12)*(0.3*(random(4)*2-1)*exp(-t*35)+0.04*sin(2*PI*7800*t))+between(t,0.15,0.58)*0.15*if(gte(sin(2*PI*(500+ld(1)*1900)*t),0),1,-1)*lt(mod(t*28,1),0.7)+gte(t,0.6)*(0.75*sin(2*PI*(45*ld(8)+22.5*(1-exp(-6*ld(8)))))*exp(-3*ld(8))+0.35*(random(5)*2-1)*exp(-25*ld(8)))+between(t,1.15,1.27)*0.14*if(gte(sin(2*PI*(300+ld(7)*2500)*t),0),1,-1)+between(t,1.6,1.85)*0.2*(1-ld(9)/0.25)*sin(2*PI*(1400*ld(9)-2640*ld(9)*ld(9))),-1),1)'
 ffmpeg -y -loglevel error -f lavfi -i "aevalsrc=exprs='$E|$E':s=44100:d=1.95" \
   -af "afade=t=out:st=1.8:d=0.15,volume=0.9" sfx-cyber.wav
-# 確定演出のリール停止音: sfx-reel.wav
-ffmpeg -y -loglevel error -f lavfi -i "aevalsrc=exprs='0.6*exp(-40*t)*(2*random(0)-1)*lt(t,0.03)+0.7*exp(-25*t)*sin(2*PI*160*t)+gte(t,0.02)*exp(-5*(t-0.02))*(0.3*sin(2*PI*2093*(t-0.02))+0.2*sin(2*PI*3136*(t-0.02))+0.1*sin(2*PI*4186*(t-0.02)))*(1+0.3*sin(2*PI*18*t))':s=44100:d=0.7" \
-  -af "aecho=0.8:0.4:40:0.3,alimiter=limit=0.9,volume=4dB,alimiter=limit=0.95,afade=t=out:st=0.55:d=0.15" -ac 2 sfx-reel.wav
 ```
 
 ## MIT にした理由
