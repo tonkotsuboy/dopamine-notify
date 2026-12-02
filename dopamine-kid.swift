@@ -696,7 +696,8 @@ CATransaction.commit()
 let sound = NSSound(contentsOf: dir.appendingPathComponent(neons[style] != nil ? "sfx-cyber.wav" : "sfx.wav"), byReference: true)
 DispatchQueue.main.asyncAfter(deadline: .now() + IMPACT - 0.6) { sound?.play() } // 音の「ドン」を叩きつけに合わせる
 let reelSounds = kakutei ? reelStops.map { _ in NSSound(contentsOf: dir.appendingPathComponent("sfx-reel.wav"), byReference: true) } : []
-for (i, t) in reelStops.enumerated() where kakutei { // 7 で止まるたびの「カッ、キーン」。重なっても鳴るよう1本ずつ別に持つ
+for (i, t) in reelStops.enumerated() where kakutei && i > 0 { // 7 で止まるたびの「カッ、キーン」。重なっても鳴るよう1本ずつ別に持つ
+  // 1つ目は鳴らさない: 最初の音は出力の立ち上がりで遅れ、無音の先行再生でも直らなかった
   DispatchQueue.main.asyncAfter(deadline: .now() + t + 0.15) { reelSounds[i]?.play() }
 }
 

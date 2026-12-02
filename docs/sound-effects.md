@@ -29,7 +29,7 @@ Echo, a limiter, an 8 dB boost and a fade-out are applied at the end.
 
 ## sfx-reel.wav
 
-A 0.7-second sound that the `kakutei` style plays each time a reel stops on 7.
+A 0.7-second sound that the `kakutei` style plays when the second and third reels stop on 7. The first reel stays silent, because the first sound arrives late while the audio output starts up.
 
 | Time | Sound | How it is made |
 |---|---|---|
